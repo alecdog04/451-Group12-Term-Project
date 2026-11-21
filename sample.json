@@ -1,0 +1,20 @@
+[
+  {
+    "question": "What is the base case in a recursive function?",
+    "answer_key": "The condition that stops the recursion without making another recursive call.",
+    "student_answer": "The base case is the condition where the function returns a value directly instead of calling itself again, which stops the recursion.",
+    "max_points": 2
+  },
+  {
+    "question": "What were some causes of the American Civil War?",
+    "answer_key": "Slavery and its expansion into new territories was the central cause. Related factors include states' rights disputes, economic differences between the industrial North and agricultural South, and the election of Abraham Lincoln in 1860.",
+    "student_answer": "States' rights.",
+    "max_points": 10
+  },
+  {
+    "question": "What is the time complexity of binary search on a sorted array of n elements?",
+    "answer_key": "O(log n), because each comparison halves the remaining search space.",
+    "student_answer": "O(n), because it has to check each element until it finds the target.",
+    "max_points": 2
+  }
+]

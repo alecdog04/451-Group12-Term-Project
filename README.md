@@ -1,16 +1,12 @@
 # 🔎 ExamLens: AI Short-Answer Grader
 
-A Python command-line tool that uses Anthropic's Claude to grade short-answer exam responses. Give it a question, an answer key, and a student's answer, and it returns a **score** and **1-2 sentences of feedback** explaining what was correct and what was missing or incorrect.
+ExamLens is a Python command-line tool that uses Anthropic's Claude to grade short-answer exam responses. Give it a question, an answer key, and a student's answer, and it returns a **score** and **1-2 sentences of feedback** explaining what was correct and what was missing or incorrect.
 
-Built for **CECS 451 (Fall 2026) Term Project, Group 12**.
+Built for the **CECS 451 (Fall 2026) Term Project, Group 12**.
 
 **Team:** Katlyn Courtade, Alec Gonzales, Anthony Tieu, Hasani Lam
 
-**⚠️ Disclaimer:** AI grading can make mistakes. Scores and feedback are suggestions for an instructor to review, not final grades.
-
-## 📋 Overview
-
-Instructors who don't want to release full exams still need a way to tell students what they got wrong. ExamLens grades short-answer responses for **factual accuracy** (not wording) and explains the result.
+> **⚠️ AI grading can make mistakes.** Scores and feedback are suggestions for an instructor or TA to review, not final grades. Always spot-check results before using them.
 
 For each answer, the tool:
 
@@ -28,22 +24,42 @@ For each answer, the tool:
 - **Prompt-injection resistance:** the student's answer is treated as data, not instructions
 - **Safe credential handling:** the API key is read from an environment variable or `.env` file
 
-## 📦 Requirements
+## ✅ Before You Start (One-Time Setup)
 
-- Python 3.9+
-- An Anthropic API key (create one at https://console.anthropic.com)
-- Internet connection
+You need three things installed or ready. Skip any you already have.
 
-## 🚀 Getting Started
+| Need | How to get it | How to check |
+|------|---------------|--------------|
+| **Python 3.9 or newer** | Download from https://www.python.org/downloads/ (on Windows, check **"Add Python to PATH"** during install) | `python --version` (try `python3 --version` or `py --version` if that fails) |
+| **Git** (or use the ZIP option below) | https://git-scm.com/downloads | `git --version` |
+| **An Anthropic API key** | See below | n/a |
 
-### 1. Clone the repository
+**Getting an API key**
+
+1. Go to https://console.anthropic.com and create an account or sign in.
+2. Add a small amount of credit under billing. Each graded answer uses a small amount of credit.
+3. Open the API keys page and create a key. Copy it somewhere safe right away, because you may not be able to view it again.
+
+> Use **your own** key. Never share it over chat or email, and never commit it to GitHub.
+
+You also need an internet connection while grading.
+
+## 🚀 Quick Start
+
+Open a terminal (**PowerShell** on Windows, **Terminal** on macOS/Linux) and follow the steps in order.
+
+### 1. Get the code
 
 ```bash
-git clone <https://github.com/alecdog04/451-Group12-Term-Project>
+git clone https://github.com/alecdog04/451-Group12-Term-Project
 cd 451-Group12-Term-Project
 ```
 
-### 2. (Recommended) Create a virtual environment
+*No Git?* Open the repository page on GitHub, click **Code → Download ZIP**, unzip it, and `cd` into the unzipped folder. (If the repository is private, ask a team member to add you first.)
+
+### 2. Create a virtual environment (recommended)
+
+This keeps ExamLens's packages separate from the rest of your computer.
 
 **Windows (PowerShell):**
 ```powershell
@@ -57,71 +73,87 @@ python3 -m venv .venv
 source .venv/bin/activate
 ```
 
+You should now see `(.venv)` at the start of your terminal line. If you open a new terminal later, run the activate line again from the project folder.
+
 ### 3. Install dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 4. Set up your API key
+### 4. Add your API key
 
-Each person should use **their own** API key. Do not share keys over chat or commit them to GitHub.
-
-Copy the example file and edit it:
+Copy the example file, then edit the copy.
 
 **Windows (PowerShell):**
 ```powershell
 Copy-Item .env.example .env
+notepad .env
 ```
 
 **macOS / Linux:**
 ```bash
 cp .env.example .env
+nano .env
 ```
 
-Then open `.env` and set:
+Set the line to your key, with **no spaces and no quotes**:
 
 ```
 ANTHROPIC_API_KEY=your-key-here
 ```
 
-Use no spaces around `=`. The `.env` file must be in the same folder as `main.py`. It is listed in `.gitignore`, so Git will not commit it.
+Save the file. It must stay in the same folder as `main.py`. The `.env` file is listed in `.gitignore`, so Git will not commit it.
 
-Alternatively, set the variable for just your current terminal session:
+*Alternative (current terminal session only):*
 
 - **PowerShell:** `$env:ANTHROPIC_API_KEY="your-key-here"`
 - **macOS / Linux:** `export ANTHROPIC_API_KEY="your-key-here"`
 
-### 5. Run it
+### 5. Run a test
 
-**Interactive mode:**
-```bash
-python main.py
-```
-
-You'll be prompted for the question, answer key, max points, and student answer. Press `Ctrl+C` to quit and see the total.
-
-**Batch mode:**
 ```bash
 python main.py --input sample.json
-python main.py --input sample.json --output results.json
 ```
+
+If you see scores and feedback for each sample question, you're set up correctly. (On macOS/Linux, use `python3` if `python` is not found.)
 
 ## 🧪 Reproducing a Sample Result
 
-Run the included sample file:
-
-```bash
-python main.py --input sample.json
-```
-
-Expected behavior (exact feedback wording will vary between runs):
+The included `sample.json` has three questions. Exact feedback wording will vary between runs, but you should see roughly this:
 
 | Question | Student answer | Expected outcome |
 |----------|----------------|------------------|
 | Base case of recursion | Correct explanation | Full or near-full credit |
 | Causes of the Civil War | "States' rights." | Low or partial credit; feedback notes the missing core cause |
 | Binary search complexity | "O(n)..." | Little or no credit; feedback notes it is O(log n) |
+
+## 🧑‍🏫 Grading Your Own Exam
+
+### Batch mode (best for many answers)
+
+1. Make a copy of `sample.json` (for example `my_exam.json`) and replace its contents with your questions, answer keys, and student answers. See **Input Format** below.
+2. Run:
+   ```bash
+   python main.py --input my_exam.json --output results.json
+   ```
+3. Open `results.json` to review each score and its feedback. A summary with the total and percentage is printed in the terminal.
+
+### Interactive mode (best for a quick check)
+
+```bash
+python main.py
+```
+
+You'll be prompted for the question, answer key, max points (press Enter for the default of 1), and student answer. After each result it asks `Grade another? [Y/n]`. Type `n` (or press `Ctrl+C`) to stop and see the total. A blank student answer scores 0 without calling the API.
+
+Note: if a network or API error happens in interactive mode, the program stops. Batch mode is more forgiving, because it records the error for that item and keeps going.
+
+### Tips for better grading
+
+- **Write a specific answer key.** Vague keys produce vague grades. List the key ideas a full-credit answer must include.
+- **Review borderline cases yourself.** Scores can differ slightly between runs on answers that are partly correct.
+- **Keep student identities out.** Use anonymous IDs or no identifiers at all. Do not put student names, ID numbers, or other personal information in the input file. Check your institution's policy (including FERPA rules in the US) before using any third-party AI service with exam content.
 
 ## 📁 Input Format
 
@@ -145,6 +177,8 @@ A JSON list of objects:
 | `student_answer` | Yes | The student's response |
 | `max_points` | No | Points possible (default `1`) |
 
+Every item needs all three required fields. An item with a missing field will cause an error. Also keep your exam and results files (for example `my_exam.json` and `results.json`) out of Git if they contain real student work, since only `.env` and a few other local files are ignored by default.
+
 ## 📤 Output Format
 
 Each graded item contains `id`, `question`, `score`, `max_points`, and `feedback`. Example `results.json` entry:
@@ -159,29 +193,7 @@ Each graded item contains `id`, `question`, `score`, `max_points`, and `feedback
 }
 ```
 
-If grading fails for an item (for example, a network error), its `score` is `null` and the error is placed in `feedback`. It is left out of the total.
-
-## 📁 Project Structure
-
-```
-451-Group12-Term-Project/
-├── main.py            # CLI grader (interactive + batch modes)
-├── sample.json        # Example questions for testing
-├── requirements.txt   # Python dependencies
-├── .env.example       # Template for your API key (copy to .env)
-├── .gitignore         # Keeps .env and other local files out of Git
-└── README.md
-```
-
-## 🛠️ How It Works
-
-| Component | What it does |
-|-----------|--------------|
-| `SYSTEM_PROMPT` | Instructs Claude to grade for accuracy, allow partial credit, and ignore instructions inside student answers |
-| `build_user_message()` | Wraps the question, key, points, and answer in XML tags so they are clearly separated |
-| `grade_answer()` | Calls the Anthropic API, parses the JSON reply, and applies score guardrails |
-| `grade_batch()` | Grades a list of items; one failure does not stop the rest |
-| `print_summary()` | Computes total score and percentage in Python |
+If grading fails for an item (for example, a network error), its `score` is `null` and the error is placed in `feedback`. It is left out of the total. Fix the problem and re-run to grade it.
 
 ## 🔧 Configuration
 
@@ -193,9 +205,15 @@ If grading fails for an item (for example, a network error), its `score` is `nul
 ## ⚙️ Troubleshooting
 
 **`Set the ANTHROPIC_API_KEY environment variable first.`**
-- Check that `.env` is in the same folder you run `python main.py` from (the project folder, not its parent).
+- Make sure the file is named exactly `.env` (not `.env.txt`, and not `.env.example`) and sits in the project folder next to `main.py`. On Windows, enable "File name extensions" in File Explorer to check.
 - Check the line is exactly `ANTHROPIC_API_KEY=...` with no quotes or spaces.
 - Make sure `python-dotenv` is installed: `pip install -r requirements.txt`.
+
+**`python` is not recognized / command not found**
+- Try `python3` (macOS/Linux) or `py` (Windows). If none work, reinstall Python and check **"Add Python to PATH"**.
+
+**`running scripts is disabled on this system` when activating the virtual environment (Windows)**
+- Run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, answer `Y`, then try the activate command again. Or skip the virtual environment and run `pip install -r requirements.txt` directly.
 
 **`'export' is not recognized` on Windows**
 - `export` is for macOS/Linux. In PowerShell use `$env:ANTHROPIC_API_KEY="..."`, or just use the `.env` file.
@@ -209,12 +227,34 @@ If grading fails for an item (for example, a network error), its `score` is `nul
 **Scores vary slightly between runs**
 - LLM output is not fully deterministic. The score is clamped and rounded in Python, but the model's judgment can still differ on borderline answers.
 
+## 🛠️ How It Works (For Curious Readers)
+
+| Component | What it does |
+|-----------|--------------|
+| `SYSTEM_PROMPT` | Instructs Claude to grade for accuracy, allow partial credit, and ignore instructions inside student answers |
+| `build_user_message()` | Wraps the question, key, points, and answer in XML tags so they are clearly separated |
+| `grade_answer()` | Calls the Anthropic API, parses the JSON reply, and applies score guardrails |
+| `grade_batch()` | Grades a list of items; one failure does not stop the rest |
+| `print_summary()` | Computes total score and percentage in Python |
+
+## 📁 Project Structure
+
+```
+451-Group12-Term-Project/
+├── main.py            # CLI grader (interactive + batch modes)
+├── sample.json        # Example questions for testing
+├── requirements.txt   # Python dependencies
+├── .env.example       # Template for your API key (copy to .env)
+├── .gitignore         # Keeps .env and other local files out of Git
+└── README.md
+```
+
 ## ⚠️ Known Limitations
 
 - Grading quality depends on the answer key; vague keys give vague grades.
 - Scores can differ between runs on borderline answers.
 - Not yet validated against instructor-assigned scores (evaluation is planned for Phase 3).
-- Sends exam content to a third-party API. Do not include student names or other identifying information (see FERPA concerns in our Phase 1 report).
+- Sends exam content to a third-party API. Do not include student names or other identifying information.
 - Command-line only; no web interface or file upload yet.
 
 ## 🗺️ Roadmap (Planned, Not Yet Implemented)
